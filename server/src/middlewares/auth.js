@@ -15,8 +15,10 @@ async function userFromRequest(req) {
   } catch (err) {
     throw unauthorized(err.name === 'TokenExpiredError' ? 'Session expirée, reconnectez-vous' : 'Jeton invalide');
   }
-  const user = await User.findById(payload.sub);
+  const user = await User.findById(payload.sub).select('+tokenVersion');
   if (!user) throw unauthorized('Utilisateur introuvable');
+  // Jeton émis avant le dernier changement de mot de passe -> refusé
+  if ((payload.ver ?? 0) !== (user.tokenVersion ?? 0)) throw unauthorized('Session expirée, reconnectez-vous');
   return user;
 }
 

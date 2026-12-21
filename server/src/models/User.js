@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ['student', 'admin'], default: 'student' },
     field: { type: String, trim: true }, // filière (optionnel)
+    // Incrémenté à chaque changement de mot de passe : les anciens jetons deviennent invalides
+    tokenVersion: { type: Number, default: 0, select: false },
     favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Event' }], // bonus F14
   },
   { timestamps: { createdAt: true, updatedAt: false } }
@@ -17,6 +19,7 @@ const userSchema = new mongoose.Schema(
 userSchema.set('toJSON', {
   transform: (_doc, ret) => {
     delete ret.password;
+    delete ret.tokenVersion;
     delete ret.__v;
     return ret;
   },

@@ -61,14 +61,20 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
+  // Remplace le jeton (ex. après un changement de mot de passe)
+  const updateToken = useCallback((newToken) => {
+    localStorage.setItem(TOKEN_KEY, newToken);
+    setToken(newToken);
+  }, []);
+
   const register = useCallback(async (data) => {
     await api.post('/auth/register', data);
     return login(data.email, data.password); // connexion directe après l'inscription
   }, [login]);
 
   const value = useMemo(
-    () => ({ user, token, loading, sessionExpired, login, register, logout, setUser }),
-    [user, token, loading, sessionExpired, login, register, logout]
+    () => ({ user, token, loading, sessionExpired, login, register, logout, setUser, updateToken }),
+    [user, token, loading, sessionExpired, login, register, logout, updateToken]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -32,8 +32,20 @@ export async function remove(req, res) {
 
 export async function uploadImage(req, res) {
   if (!req.file) throw badRequest('Aucune image reçue (champ "image")');
-  const event = await eventService.setImage(id(req), req.user, req.file.filename);
-  res.json(eventService.toPublic(event, req.user));
+  try {
+    const event = await eventService.setImage(req.event, req.file.filename);
+    res.json(eventService.toPublic(event, req.user));
+  } catch (err) {
+    await eventService.removeUpload(req.file.filename); // pas de fichier orphelin en cas d'erreur
+    throw err;
+  }
+}
+
+// Middleware placé AVANT Multer : on vérifie les droits (404 / 403) avant
+// d'écrire le moindre fichier sur le disque.
+export async function canManageEvent(req, _res, next) {
+  req.event = await eventService.getManageable(id(req), req.user);
+  next();
 }
 
 export async function exportCsv(req, res) {

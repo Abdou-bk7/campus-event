@@ -16,6 +16,6 @@ export async function me(req, res) {
 }
 
 export async function updateProfile(req, res) {
-  const user = await authService.updateProfile(req.user._id, req.body);
-  res.json({ user });
+  const { user, token } = await authService.updateProfile(req.user._id, req.body);
+  res.json(token ? { user, token } : { user });
 }

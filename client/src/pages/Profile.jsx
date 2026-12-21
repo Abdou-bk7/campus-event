@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 
 export default function Profile() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, updateToken } = useAuth();
   const [values, setValues] = useState({ name: user.name, field: user.field || '', currentPassword: '', newPassword: '' });
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -21,7 +21,8 @@ export default function Profile() {
     try {
       const body = { name: values.name, field: values.field };
       if (values.newPassword) Object.assign(body, { currentPassword: values.currentPassword, newPassword: values.newPassword });
-      const { user: updated } = await api.put('/me/profile', body);
+      const { user: updated, token } = await api.put('/me/profile', body);
+      if (token) updateToken(token); // les autres sessions sont déconnectées, celle-ci continue
       setUser(updated);
       setValues((v) => ({ ...v, currentPassword: '', newPassword: '' }));
       setSuccess('Profil mis à jour.');

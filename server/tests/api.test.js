@@ -256,3 +256,40 @@ describe('Bonus · favoris et CSV', () => {
     expect((await request(app).get(`/api/events/${ev._id}/registrations.csv`).set(auth(tokens.sarra))).status).toBe(403);
   });
 });
+
+describe('Sécurité', () => {
+  test('changer de mot de passe invalide les anciens jetons, la session courante reçoit un nouveau jeton', async () => {
+    const old = tokens.sarra;
+    const res = await request(app).put('/api/me/profile').set(auth(old))
+      .send({ currentPassword: 'Password123', newPassword: 'NewPass123' });
+    expect(res.status).toBe(200);
+    expect(res.body.token).toBeTruthy();
+    expect((await request(app).get('/api/auth/me').set(auth(old))).status).toBe(401);
+    expect((await request(app).get('/api/auth/me').set(auth(res.body.token))).status).toBe(200);
+  });
+
+  test('affiche : 403 avant tout écriture de fichier, 200 pour l\'organisateur', async () => {
+    const fs = await import('node:fs');
+    const { UPLOAD_DIR } = await import('../src/middlewares/upload.js');
+    const before = fs.readdirSync(UPLOAD_DIR).length;
+    const ev = await findEvent('Hackathon'); // organisé par Amine
+    const png = Buffer.from('89504e470d0a1a0a', 'hex');
+    const denied = await request(app).post(`/api/events/${ev._id}/image`).set(auth(tokens.sarra)).attach('image', png, 'a.png');
+    expect(denied.status).toBe(403);
+    expect(fs.readdirSync(UPLOAD_DIR).length).toBe(before);
+    const ok = await request(app).post(`/api/events/${ev._id}/image`).set(auth(tokens.amine)).attach('image', png, 'evil.html.png');
+    expect(ok.status).toBe(200);
+    expect(ok.body.image).toMatch(/\.png$/);
+    await request(app).delete(`/api/events/${ev._id}`).set(auth(tokens.amine)); // nettoie l'affiche
+    expect(fs.readdirSync(UPLOAD_DIR).length).toBe(before);
+  });
+
+  test('CSV : les formules sont neutralisées', async () => {
+    await request(app).post('/api/auth/register').send({ name: '=HYPERLINK("x")', email: 'f@campus.tn', password: 'Password123' });
+    const t = await login('f@campus.tn');
+    const ev = await findEvent('Hackathon');
+    await request(app).post(`/api/events/${ev._id}/registrations`).set(auth(t));
+    const csv = await request(app).get(`/api/events/${ev._id}/registrations.csv`).set(auth(tokens.amine));
+    expect(csv.text).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+});

@@ -8,7 +8,7 @@ Les étudiants consultent les événements des clubs et s'y inscrivent. Les orga
 |---|---|
 | **Frontend** | React 19 (Vite), React Router 7, Context API, `fetch` |
 | **Backend** | Node.js, Express 5, MongoDB (Mongoose 8), JWT, bcrypt, Zod, Multer |
-| **Tests** | Jest, Supertest, MongoDB en mémoire (28 tests), collection Postman (35 assertions) |
+| **Tests** | Jest, Supertest, MongoDB en mémoire (31 tests), collection Postman (35 assertions) |
 | **Réalisé par** | Abderrahmen Benkhaled (monôme), MPGL2 |
 
 ---

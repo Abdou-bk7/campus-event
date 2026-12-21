@@ -29,6 +29,6 @@ router.post('/:id/comments', requireAuth, validate({ params: idParams, body: com
 router.post('/:id/favorite', requireAuth, withId, ctrl.addFavorite);
 router.delete('/:id/favorite', requireAuth, withId, ctrl.removeFavorite);
 
-router.post('/:id/image', requireAuth, withId, uploadImage, ctrl.uploadImage);
+router.post('/:id/image', requireAuth, withId, ctrl.canManageEvent, uploadImage, ctrl.uploadImage);
 
 export default router;
