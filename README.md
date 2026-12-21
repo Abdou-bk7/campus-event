@@ -146,6 +146,8 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
+**Sans installer MongoDB** : dans `server/`, `npm run dev:memory` démarre un MongoDB temporaire (paquet `mongodb-memory-server`), charge le seed et lance l'API. Les données sont réinitialisées à chaque lancement.
+
 **Avec Docker** (bonus) : `docker compose up --build`, puis `docker compose exec api npm run seed`. L'application est alors sur http://localhost:8080.
 
 **Tests automatisés** : `cd server && npm test`. Une base MongoDB en mémoire est créée automatiquement.
