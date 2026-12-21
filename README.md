@@ -8,7 +8,7 @@ Les étudiants consultent les événements des clubs et s'y inscrivent. Les orga
 |---|---|
 | **Frontend** | React 19 (Vite), React Router 7, Context API, `fetch` |
 | **Backend** | Node.js, Express 5, MongoDB (Mongoose 8), JWT, bcrypt, Zod, Multer |
-| **Tests** | Jest, Supertest, MongoDB en mémoire (31 tests), collection Postman (35 assertions) |
+| **Tests** | Jest + Supertest (31 tests API), Playwright (17 tests fonctionnels E2E), collection Postman (35 assertions) |
 | **Réalisé par** | Abderrahmen Benkhaled (monôme), MPGL2 |
 
 ---
@@ -150,7 +150,14 @@ npm run dev                   # http://localhost:5173
 
 **Avec Docker** (bonus) : `docker compose up --build`, puis `docker compose exec api npm run seed`. L'application est alors sur http://localhost:8080.
 
-**Tests automatisés** : `cd server && npm test`. Une base MongoDB en mémoire est créée automatiquement.
+**Tests automatisés de l'API** : `cd server && npm test`. Une base MongoDB en mémoire est créée automatiquement.
+
+**Tests fonctionnels de bout en bout (Playwright, 17 scénarios, F1 à F16)** : `cd e2e && npm install`, puis :
+- `npm test` : exécution rapide, navigateur invisible ;
+- `npm run test:demo` : Chrome visible et ralenti, pour voir l'application utilisée de bout en bout ;
+- `npm run report` : rapport HTML avec une capture d'écran de chaque scénario.
+
+L'API et le frontend sont démarrés automatiquement s'ils ne tournent pas déjà. Le scénario : un visiteur cherche et filtre ; Alice crée son compte et publie un événement d'une place avec affiche ; Bob prend la place ; Chloé est refusée (409) ; Bob reçoit un 403 sur l'événement d'Alice ; Alice voit ses inscrits et exporte le CSV ; commentaires, favoris, profil ; l'admin modifie l'événement ; Alice le supprime.
 
 **Postman** : importer `docs/CampusEvents.postman_collection.json` et l'exécuter dans l'ordre avec le Runner. La requête de login enregistre le jeton dans `{{token}}`.
 
@@ -197,7 +204,7 @@ L'atelier Arduino a 1 place libre sur 3, ce qui sert à montrer la dernière pla
 | F14 | Favoris | ✅ bonus |
 | F15 | Affiche de l'événement (Multer) | ✅ bonus |
 | F16 | Export CSV des inscrits | ✅ bonus |
-| F17 | `docker compose up`, tests automatisés de l'API | ✅ bonus |
+| F17 | `docker compose up`, tests automatisés de l'API et tests fonctionnels E2E (Playwright) | ✅ bonus |
 
 **Sécurité.** Les mots de passe sont hachés avec bcrypt (10 tours) et ne sont jamais renvoyés. Le secret JWT est dans `.env`. Les droits sont vérifiés **côté serveur** dans les services : appeler `PUT /api/events/:id` depuis Postman avec le jeton d'un autre utilisateur renvoie 403. CORS n'accepte que `CLIENT_URL`. Le mot-clé de recherche est échappé avant de construire la RegExp MongoDB.
 
