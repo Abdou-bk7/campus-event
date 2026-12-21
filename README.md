@@ -146,7 +146,7 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
-**Sans installer MongoDB** : dans `server/`, `npm run dev:memory` démarre un MongoDB temporaire (paquet `mongodb-memory-server`), charge le seed et lance l'API. Les données sont réinitialisées à chaque lancement.
+**Sans installer MongoDB** : dans `server/`, `npm run dev:memory` démarre un MongoDB temporaire (paquet `mongodb-memory-server`), charge le seed et lance l'API. Les données sont réinitialisées à chaque lancement. L'adresse à coller dans MongoDB Compass est affichée au démarrage (ligne « MongoDB Compass »).
 
 **Avec Docker** (bonus) : `docker compose up --build`, puis `docker compose exec api npm run seed`. L'application est alors sur http://localhost:8080.
 

@@ -20,6 +20,8 @@ console.log('Comptes : admin@campus.tn / Admin12345 — sarra@, youssef@, amine@
 
 createApp().listen(env.port, () => {
   console.log(`API CampusEvents : http://localhost:${env.port}/api`);
+  // Le port de MongoDB change à chaque lancement : on affiche l'adresse à coller dans Compass
+  console.log(`MongoDB Compass  : ${mongo.getUri()}  (base « campus_events »)`);
 });
 
 // Arrêt propre (Ctrl+C) : on stoppe aussi le serveur MongoDB temporaire
